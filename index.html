@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Para a minha mãe, Amanda</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <main>
+
+    <!-- Senha -->
+    <section id="login" class="screen active">
+      <h1>Mãe, Luizinho aqui. Espero que goste. A senha é a do seu celular.</h1>
+      <input id="password" type="password" autocomplete="off" autocapitalize="none" aria-label="Senha">
+      <button id="enter">Entrar</button>
+      <p id="error" role="alert"></p>
+    </section>
+
+    <!-- Quiz -->
+    <section id="quiz" class="screen">
+      <p class="love">sabe que a mamãe ama você?</p>
+      <div class="layout">
+        <img class="photo" src="foto1.jpg" alt="Nossa foto" onerror="this.hidden = true" onload="this.hidden = false">
+        <div class="box">
+          <p id="progress"></p>
+          <h2 id="question"></h2>
+          <div id="options"></div>
+        </div>
+        <img class="photo" src="foto2.jpg" alt="Nossa foto" onerror="this.hidden = true" onload="this.hidden = false">
+      </div>
+      <p class="love">sabe que a mamãe ama você?</p>
+    </section>
+
+    <!-- Final -->
+    <section id="end" class="screen">
+      <img class="final-photo" src="final.jpg" alt="Nós dois" onerror="this.hidden = true">
+      <p class="letter">Mãe, minha querida mãe. Eu me diverti muito fazendo esse site! Embora não tenha sido fácil fazer(estou brincando, só queria reclamar mesmo). O intuito desse site é ver se você e eu somos capazes de nos conectar-mos baseado no quanto você me conhece, e se você chegou até aqui errando ou acertando, o importante é que você chegou até aqui. Eu te amo mais que tudo nesse mundo! A ideia de um dia te perder me corrompe por dentro todos os dias, mas eu fico mais calmo quando lembro que você está comigo agora. Esse site eu aprendi a fazer faz um tempo, mas eu escolhi você para ser o meu primeiro teste, afinal, quem mais seria?kk. Se você chegou até aqui eu estou orgulhoso de você, mãe. Mande aquela mensagem característica sua: 'vem aqui' e eu irei sem pensar duas vezes. Espero que tenha se divertido resolvendo esse quiz, eu me diverti fazendo. Eu te amo.</p>
+    </section>
+
+  </main>
+
+  <!-- Aviso em tela cheia -->
+  <div id="overlay" role="alert"></div>
+
+  <script>
+    const PASSWORD = "Amanda1305";
+    const RETRY = "Você tem certeza que me conhece? tente denovo.";
+
+    /* c = posições corretas, começando em 0 */
+    const questions = [
+      { q: "Destas frutas aqui, qual eu não como?", o: ["manga", "melância", "maçã"], c: [0] },
+      { q: "Qual a minha memória mais antiga? (eu falei isso pra você semana passada)", o: ["lele me derrubando da escada", "um quadro que soava como uma fazenda", "a Vi me trocando em cima da geladeira"], c: [1] },
+      { q: "Qual a minha bebida favorita?", o: ["água gelada", "suco de laranja", "coca zero"], c: [0] },
+      { q: "Eu conheci o meu avô? (Desta vez só terá duas alternativas)", o: ["Sim", "Não, só sua avó"], c: [0] },
+      { q: "Qual meu sabor de pizza favorito?", o: ["calabresa", "lombo", "mussarela"], c: [0] },
+      { q: "Qual esporte eu me destaco mais?", o: ["vôlei", "basquete", "futebol"], c: [0] },
+      { q: "Qual foi o ano em que você me deu um computador?", o: ["2019", "2020", "2021"], c: [1] },
+      { q: "Qual pecado eu mais cometo?", o: ["inveja", "gula", "preguiça"], c: [2] },
+      { q: "Qual o meu sonho?", o: ["me tornar um professor de matemática", "me tornar um profissional de vôleibol", "me tornar um técnico de informática"], c: [2] },
+      { q: "Você me apoia em qualquer decisão que eu tomar?", o: ["Sem pensar duas vezes", "Não, você deve fazer o curso de TI"], c: [0, 1] }
+    ];
+
+    const $ = id => document.getElementById(id);
+    let current = 0;
+
+    function show(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
+      window.scrollTo(0, 0);
+    }
+
+    function overlay(text, type, time, next) {
+      const box = $("overlay");
+      box.textContent = text;
+      box.className = type;
+      setTimeout(() => {
+        box.className = "";
+        next();
+      }, time);
+    }
+
+    function login() {
+      if ($("password").value !== PASSWORD) {
+        $("error").textContent = "Senha incorreta, tente novamente";
+        return;
+      }
+      $("error").textContent = "";
+      current = 0;
+      render();
+      show("quiz");
+    }
+
+    function render() {
+      const item = questions[current];
+      $("progress").textContent = `Pergunta ${current + 1} de ${questions.length}`;
+      $("question").textContent = item.q;
+      $("options").replaceChildren(...item.o.map((text, i) => {
+        const button = document.createElement("button");
+        button.textContent = `${"abc"[i]}) ${text}`;
+        button.addEventListener("click", () => answer(i));
+        return button;
+      }));
+    }
+
+    function answer(i) {
+      if (!questions[current].c.includes(i)) {
+        const lombo = current === 4 && i === 1;
+        const text = lombo ? "eu sempre te falo que é toscana, mãe\n\n" + RETRY : RETRY;
+        overlay(text, "wrong", 3000, () => {});
+        return;
+      }
+      current++;
+      if (current < questions.length) {
+        render();
+      } else {
+        overlay("eu te amo", "love-big", 3500, () => show("end"));
+      }
+    }
+
+    $("enter").addEventListener("click", login);
+    $("password").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
+  </script>
+</body>
+
+</html>
